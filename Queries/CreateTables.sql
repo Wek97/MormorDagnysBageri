@@ -1,0 +1,119 @@
+DROP TABLE IF EXISTS Suppliers;
+DROP TABLE IF EXISTS SupplierContacts;
+DROP TABLE IF EXISTS Addresses;
+DROP TABLE IF EXISTS RawMaterials;
+DROP TABLE IF EXISTS SupplierMaterials;
+DROP TABLE IF EXISTS Products;
+DROP TABLE IF EXISTS Recipes;
+DROP TABLE IF EXISTS RecipeIngredients;
+DROP TABLE IF EXISTS PurchaseOrders;
+DROP TABLE IF EXISTS PurchaseOrderLines;
+DROP TABLE IF EXISTS Inventory;
+
+
+
+
+CREATE TABLE Suppliers(
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    SupplierName VARCHAR(40) NOT NULL
+);
+
+
+
+CREATE TABLE SupplierContacts(
+Id INTEGER PRIMARY KEY AUTOINCREMENT,
+SupplierId INTEGER NOT NULL,
+FirstName VARCHAR (30) NOT NULL,
+LastName VARCHAR (30) NOT NULL,
+Email VARCHAR (80) NOT NULL UNIQUE,
+Phone VARCHAR (15) NOT NULL,
+Role VARCHAR(40) NOT NULL,
+FOREIGN KEY (SupplierId) REFERENCES Suppliers(Id)
+);
+
+
+
+CREATE TABLE Addresses(
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    SupplierId INTEGER NOT NULL,
+    AddressLine VARCHAR(40) NOT NULL,
+    PostalCode CHAR(5) NOT NULL,
+    City VARCHAR(50) NOT NULL,
+    FOREIGN KEY (SupplierId) REFERENCES Suppliers(Id)
+);
+
+
+
+CREATE TABLE RawMaterials(
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ArticleNumber VARCHAR(20) NOT NULL UNIQUE,
+    MaterialName VARCHAR(50) NOT NULL UNIQUE
+);
+
+
+
+CREATE TABLE SupplierMaterials(
+    SupplierId INTEGER NOT NULL,
+    MaterialId INTEGER NOT NULL,
+    PricePerKg FLOAT NOT NULL,
+    PRIMARY KEY (SupplierId, MaterialId),
+    FOREIGN KEY (SupplierId) REFERENCES Suppliers(Id),
+    FOREIGN KEY (MaterialId) REFERENCES RawMaterials(Id)
+);
+
+
+
+CREATE TABLE Products(
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ProductName VARCHAR(65) NOT NULL,
+    ProductDescription VARCHAR(65) NOT NULL
+);
+
+
+
+CREATE TABLE Recipes(
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ProductId INTEGER NOT NULL UNIQUE,
+    Foreign Key (ProductId) REFERENCES Products(Id)
+);
+
+
+
+CREATE TABLE RecipeIngredients(
+    RecipeId INTEGER NOT NULL,
+    MaterialId INTEGER NOT NULL,
+    QtyKg FLOAT NOT NULL,
+    PRIMARY KEY (RecipeId, MaterialId),
+    FOREIGN KEY (RecipeId) REFERENCES Recipes(Id),
+    FOREIGN KEY (MaterialId) REFERENCES RawMaterials(Id)
+);
+
+
+
+CREATE Table PurchaseOrders(
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    SupplierId INTEGER NOT NULL,
+    OrderDate DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (SupplierId) REFERENCES Suppliers(Id)
+);
+
+
+
+CREATE TABLE PurchaseOrderLines(
+    OrderId INTEGER NOT NULL,
+    LineNo INTEGER NOT NULL,
+    MaterialId INTEGER NOT NULL,
+    QtyKg FLOAT NOT NULL,
+    UnitPricePerKg FLOAT NOT NULL,
+    PRIMARY KEY (OrderId, LineNo),
+    FOREIGN KEY (OrderId) REFERENCES PurchaseOrders(Id),
+    FOREIGN KEY (MaterialId) REFERENCES RawMaterials(Id)
+);
+
+
+
+CREATE TABLE Inventory(
+    MaterialId INTEGER PRIMARY KEY,
+    OnHandKg FLOAT NOT NULL,
+    FOREIGN KEY (MaterialId) REFERENCES RawMaterials(Id)
+);
